@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Italian Drill">
+<title>English → Italian Drill</title>
+<style>
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --purple-border: #AFA9EC;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --teal-border: #5DCAA5;
+    --red: #E24B4A;
+    --text: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-tertiary: #999;
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --border: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #f0f0f0;
+      --text-secondary: #aaa;
+      --text-tertiary: #777;
+      --bg: #1a1a1a;
+      --bg-secondary: #242424;
+      --border: rgba(255,255,255,0.12);
+      --border-secondary: rgba(255,255,255,0.22);
+      --purple-light: #2a2660;
+      --purple-dark: #c0bcf8;
+      --purple-border: #5f57c0;
+      --teal-light: #0d3d2e;
+      --teal-dark: #7ddfc0;
+      --teal-border: #1a6e52;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  #app { max-width: 560px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+
+  .top-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .level-btn { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--border-secondary); background: transparent; color: var(--text-secondary); transition: all 0.15s; }
+  .level-btn.active-b1 { background: var(--purple-light); color: var(--purple-dark); border-color: var(--purple-border); }
+  .level-btn.active-b2 { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal-border); }
+  .spacer { flex: 1; }
+  .sound-toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; padding: 5px 12px; border-radius: 20px; border: 0.5px solid var(--border-secondary); background: transparent; font-size: 13px; font-weight: 500; color: var(--text-secondary); transition: all 0.15s; }
+  .sound-toggle.on { color: var(--purple-dark); background: var(--purple-light); border-color: var(--purple-border); }
+  .sound-icon { width: 15px; height: 15px; flex-shrink: 0; }
+  .prog-text { font-size: 13px; color: var(--text-secondary); }
+
+  .settings-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .settings-row label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+  .settings-row input[type=range] { flex: 1; accent-color: var(--purple); }
+  .settings-row span { font-size: 13px; font-weight: 500; color: var(--text); min-width: 28px; }
+
+  .prog-bg { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 1.25rem; }
+  .prog-fill { height: 3px; border-radius: 2px; transition: width 0.4s ease; }
+  .prog-fill.b1 { background: var(--purple); }
+  .prog-fill.b2 { background: var(--teal); }
+
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 2rem 1.5rem; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .cat-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; display: inline-block; margin-bottom: .75rem; }
+  .cat-pill.b1 { background: var(--purple-light); color: var(--purple-dark); }
+  .cat-pill.b2 { background: var(--teal-light); color: var(--teal-dark); }
+  .english { font-size: 20px; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .hint { font-size: 13px; color: var(--text-tertiary); margin-top: .4rem; }
+  .timer-wrap { margin: .9rem 0; }
+  .divider { width: 100%; height: 0.5px; background: var(--border); margin: .9rem 0; }
+  .italian-label { font-size: 13px; color: var(--text-secondary); }
+  .italian { font-size: 20px; font-weight: 500; line-height: 1.4; margin-top: .25rem; }
+  .italian.b1 { color: var(--purple); }
+  .italian.b2 { color: var(--teal); }
+  .speak-btn { margin-top: .6rem; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--border-secondary); background: transparent; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s; }
+  .speak-btn:active { background: var(--bg-secondary); }
+
+  .btns { display: flex; gap: 10px; margin-top: 1.25rem; justify-content: center; }
+  .btn { padding: 12px 24px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; cursor: pointer; transition: opacity .15s, transform .1s; border: 0.5px solid var(--border-secondary); background: transparent; color: var(--text); }
+  .btn:active { transform: scale(0.97); }
+  .btn-p1 { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .btn-p2 { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn:active { background: var(--bg-secondary); }
+  .btn-p1:active, .btn-p2:active { opacity: 0.85; background: unset; }
+
+  .done { text-align: center; padding: 2rem 1rem; }
+  .done-big { font-size: 56px; font-weight: 500; }
+  .done-big.b1 { color: var(--purple); }
+  .done-big.b2 { color: var(--teal); }
+  .done-sub { font-size: 16px; color: var(--text-secondary); margin-top: .5rem; }
+
+  .hidden { display: none !important; }
+  .fade { animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top-bar">
+    <button class="level-btn active-b1" id="btn-b1" onclick="setLevel('B1')">B1</button>
+    <button class="level-btn" id="btn-b2" onclick="setLevel('B2')">B2</button>
+    <div class="spacer"></div>
+    <button class="sound-toggle on" id="sound-toggle" onclick="toggleSound()">
+      <svg class="sound-icon" id="sound-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 5.5H1a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 .5.5h2l3.5 3V2.5L3 5.5z" fill="currentColor"/>
+        <path d="M11.5 8a3.5 3.5 0 0 0-2-3.15v6.3A3.5 3.5 0 0 0 11.5 8z" fill="currentColor"/>
+        <path d="M13.5 8a5.5 5.5 0 0 0-3-4.9v1.1A4.5 4.5 0 0 1 13.5 8a4.5 4.5 0 0 1-3 4.2v1.1a5.5 5.5 0 0 0 3-5.3z" fill="currentColor"/>
+      </svg>
+      <span id="sound-label">Sound on</span>
+    </button>
+    <span id="prog-text" class="prog-text">1 / 60</span>
+  </div>
+
+  <div class="settings-row">
+    <label>Timer</label>
+    <input type="range" min="5" max="20" step="1" value="10" id="timer-range" oninput="updateTimerSetting(this.value)">
+    <span id="timer-label">10s</span>
+  </div>
+  <div class="prog-bg"><div class="prog-fill b1" id="prog-fill" style="width:1.6%"></div></div>
+
+  <div class="card" id="card">
+    <div class="cat-pill b1" id="cat-pill"></div>
+    <div class="english" id="en-text"></div>
+    <div class="hint" id="hint-text">Think of the Italian...</div>
+    <div class="timer-wrap">
+      <svg id="tsvg" width="60" height="60" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="24" fill="none" stroke="var(--border)" stroke-width="3"/>
+        <circle id="tarc" cx="30" cy="30" r="24" fill="none" stroke="#534AB7" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0" transform="rotate(-90 30 30)" style="transition:stroke-dashoffset .1s linear"/>
+        <text id="ttext" x="30" y="36" text-anchor="middle" font-size="15" font-weight="500" fill="var(--text)">10</text>
+      </svg>
+    </div>
+    <div class="divider hidden" id="div1"></div>
+    <div class="hidden fade" id="rev-block">
+      <div class="italian-label">In italiano:</div>
+      <div class="italian b1" id="it-text"></div>
+      <button class="speak-btn" id="speak-btn" onclick="speakItalian()">
+        <svg style="width:14px;height:14px" viewBox="0 0 16 16" fill="none">
+          <path d="M3 5.5H1a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 .5.5h2l3.5 3V2.5L3 5.5z" fill="currentColor"/>
+          <path d="M11.5 8a3.5 3.5 0 0 0-2-3.15v6.3A3.5 3.5 0 0 0 11.5 8z" fill="currentColor"/>
+          <path d="M13.5 8a5.5 5.5 0 0 0-3-4.9v1.1A4.5 4.5 0 0 1 13.5 8a4.5 4.5 0 0 1-3 4.2v1.1a5.5 5.5 0 0 0 3-5.3z" fill="currentColor"/>
+        </svg>
+        Hear it
+      </button>
+    </div>
+  </div>
+
+  <div class="btns" id="btns-main">
+    <button class="btn" onclick="skipCard()">Skip</button>
+    <button class="btn btn-p1" id="rev-btn" onclick="revealNow()">Reveal now</button>
+  </div>
+  <div class="btns hidden" id="btns-next">
+    <button class="btn btn-p1" id="next-btn" onclick="nextCard()">Next →</button>
+  </div>
+  <div class="done hidden" id="done-screen">
+    <div class="done-big b1" id="done-big"></div>
+    <div class="done-sub">questions completed!</div>
+    <div style="margin-top:1.5rem">
+      <button class="btn btn-p1" id="restart-btn" onclick="restart()">Start again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const B1=[
+  {en:"I would like a table for two, please.",it:"Vorrei un tavolo per due, per favore.",cat:"Dining"},
+  {en:"Can you speak more slowly?",it:"Può parlare più lentamente?",cat:"Conversation"},
+  {en:"I have been living here for three years.",it:"Vivo qui da tre anni.",cat:"Daily life"},
+  {en:"She is taller than her brother.",it:"Lei è più alta di suo fratello.",cat:"Descriptions"},
+  {en:"What time does the train leave?",it:"A che ora parte il treno?",cat:"Travel"},
+  {en:"I forgot my umbrella at home.",it:"Ho dimenticato l'ombrello a casa.",cat:"Daily life"},
+  {en:"Could you recommend a good restaurant?",it:"Potrebbe consigliarmi un buon ristorante?",cat:"Dining"},
+  {en:"I am not feeling well today.",it:"Non mi sento bene oggi.",cat:"Health"},
+  {en:"How long have you been studying Italian?",it:"Da quanto tempo studi l'italiano?",cat:"Conversation"},
+  {en:"The shop closes at eight in the evening.",it:"Il negozio chiude alle otto di sera.",cat:"Daily life"},
+  {en:"I need to find a pharmacy.",it:"Ho bisogno di trovare una farmacia.",cat:"Health"},
+  {en:"Can I pay by card?",it:"Posso pagare con la carta?",cat:"Shopping"},
+  {en:"We are looking for a hotel near the centre.",it:"Stiamo cercando un hotel vicino al centro.",cat:"Travel"},
+  {en:"I have never eaten so much in my life.",it:"Non ho mai mangiato così tanto in vita mia.",cat:"Dining"},
+  {en:"She was tired, so she went to bed early.",it:"Era stanca, quindi è andata a letto presto.",cat:"Daily life"},
+  {en:"Could you write that down for me?",it:"Potrebbe scrivermelo?",cat:"Conversation"},
+  {en:"I am allergic to nuts.",it:"Sono allergico alla frutta secca.",cat:"Health"},
+  {en:"How much does this cost?",it:"Quanto costa questo?",cat:"Shopping"},
+  {en:"I would prefer something less spicy.",it:"Preferirei qualcosa di meno piccante.",cat:"Dining"},
+  {en:"I need to change some money.",it:"Ho bisogno di cambiare dei soldi.",cat:"Travel"},
+  {en:"The weather is better than yesterday.",it:"Il tempo è migliore di ieri.",cat:"Descriptions"},
+  {en:"Can you help me fill in this form?",it:"Mi può aiutare a compilare questo modulo?",cat:"Daily life"},
+  {en:"Do you have anything cheaper?",it:"Ha qualcosa di più economico?",cat:"Shopping"},
+  {en:"We missed the bus by five minutes.",it:"Abbiamo perso l'autobus di cinque minuti.",cat:"Travel"},
+  {en:"I do not understand what you mean.",it:"Non capisco cosa intendi dire.",cat:"Conversation"},
+  {en:"This dress is too small for me.",it:"Questo vestito è troppo piccolo per me.",cat:"Shopping"},
+  {en:"I have to work tomorrow morning.",it:"Devo lavorare domani mattina.",cat:"Daily life"},
+  {en:"Could you bring me the bill, please?",it:"Potrebbe portarmi il conto, per favore?",cat:"Dining"},
+  {en:"I have already seen that film.",it:"Ho già visto quel film.",cat:"Daily life"},
+  {en:"We need to leave in half an hour.",it:"Dobbiamo partire tra mezz'ora.",cat:"Daily life"},
+  {en:"Is there a vegetarian option on the menu?",it:"C'è un'opzione vegetariana nel menù?",cat:"Dining"},
+  {en:"Where is the nearest bus stop?",it:"Dov'è la fermata dell'autobus più vicina?",cat:"Travel"},
+  {en:"Can I try this on?",it:"Posso provarlo?",cat:"Shopping"},
+  {en:"I would like to make a reservation.",it:"Vorrei fare una prenotazione.",cat:"Dining"},
+  {en:"My bag has been stolen.",it:"Mi hanno rubato la borsa.",cat:"Daily life"},
+  {en:"Is this seat taken?",it:"È occupato questo posto?",cat:"Travel"},
+  {en:"I usually go to bed at eleven.",it:"Di solito vado a letto alle undici.",cat:"Daily life"},
+  {en:"He works in a bank.",it:"Lavora in una banca.",cat:"Daily life"},
+  {en:"Could you call me a taxi, please?",it:"Potrebbe chiamarmi un taxi, per favore?",cat:"Travel"},
+  {en:"The soup is too salty for me.",it:"La zuppa è troppo salata per me.",cat:"Dining"},
+  {en:"I need to buy some stamps.",it:"Ho bisogno di comprare dei francobolli.",cat:"Daily life"},
+  {en:"She has short brown hair.",it:"Ha i capelli corti e castani.",cat:"Descriptions"},
+  {en:"I speak a little Italian.",it:"Parlo un po' di italiano.",cat:"Conversation"},
+  {en:"What does this word mean?",it:"Cosa significa questa parola?",cat:"Conversation"},
+  {en:"I would like to exchange this item.",it:"Vorrei cambiare questo articolo.",cat:"Shopping"},
+  {en:"The museum opens at nine.",it:"Il museo apre alle nove.",cat:"Travel"},
+  {en:"Can you show me on the map?",it:"Può mostrarmi sulla mappa?",cat:"Travel"},
+  {en:"I go to the gym three times a week.",it:"Vado in palestra tre volte a settimana.",cat:"Daily life"},
+  {en:"This coffee is too strong for me.",it:"Questo caffè è troppo forte per me.",cat:"Dining"},
+  {en:"I need a receipt, please.",it:"Ho bisogno dello scontrino, per favore.",cat:"Shopping"},
+  {en:"My flight is at six in the morning.",it:"Il mio volo è alle sei di mattina.",cat:"Travel"},
+  {en:"He is a very friendly person.",it:"È una persona molto simpatica.",cat:"Descriptions"},
+  {en:"I would like to order the fish, please.",it:"Vorrei ordinare il pesce, per favore.",cat:"Dining"},
+  {en:"Do you have a room available?",it:"Avete una camera disponibile?",cat:"Travel"},
+  {en:"I left my phone on the train.",it:"Ho lasciato il telefono sul treno.",cat:"Travel"},
+  {en:"She studies medicine at university.",it:"Studia medicina all'università.",cat:"Daily life"},
+  {en:"How do I get to the city centre?",it:"Come si arriva al centro città?",cat:"Travel"},
+  {en:"I need to make an appointment with the doctor.",it:"Ho bisogno di prendere un appuntamento dal medico.",cat:"Health"},
+  {en:"We would like two tickets for the concert.",it:"Vorremmo due biglietti per il concerto.",cat:"Daily life"},
+  {en:"This jacket is on sale.",it:"Questa giacca è in saldo.",cat:"Shopping"},
+];
+
+const B2=[
+  {en:"If I had known, I would have acted differently.",it:"Se lo avessi saputo, avrei agito diversamente.",cat:"Grammar"},
+  {en:"She said she had been waiting for over an hour.",it:"Ha detto che aspettava da più di un'ora.",cat:"Grammar"},
+  {en:"The project will have been completed by Friday.",it:"Il progetto sarà stato completato entro venerdì.",cat:"Work"},
+  {en:"It is worth taking the time to read the fine print.",it:"Vale la pena prendersi il tempo per leggere i dettagli.",cat:"Expressions"},
+  {en:"He looks as though he hasn't slept in days.",it:"Sembra che non dorma da giorni.",cat:"Descriptions"},
+  {en:"Despite being tired, she managed to finish on time.",it:"Nonostante fosse stanca, è riuscita a finire in tempo.",cat:"Grammar"},
+  {en:"I wish I had studied harder when I was younger.",it:"Vorrei aver studiato di più quando ero giovane.",cat:"Grammar"},
+  {en:"The law was amended to protect consumer rights.",it:"La legge è stata modificata per tutelare i diritti dei consumatori.",cat:"Society"},
+  {en:"He tends to exaggerate when he tells stories.",it:"Tende ad esagerare quando racconta le storie.",cat:"Descriptions"},
+  {en:"It is not as straightforward as it might seem.",it:"Non è così semplice come potrebbe sembrare.",cat:"Expressions"},
+  {en:"She had barely sat down when the phone rang.",it:"Si era appena seduta quando squillò il telefono.",cat:"Grammar"},
+  {en:"The results are consistent with previous findings.",it:"I risultati sono coerenti con le scoperte precedenti.",cat:"Academic"},
+  {en:"He is known for speaking his mind.",it:"È noto per dire quello che pensa.",cat:"Descriptions"},
+  {en:"We need to take into account all the variables.",it:"Dobbiamo tenere conto di tutte le variabili.",cat:"Work"},
+  {en:"The government introduced new measures to curb inflation.",it:"Il governo ha introdotto nuove misure per contenere l'inflazione.",cat:"Society"},
+  {en:"She made it clear that she disagreed with the decision.",it:"Ha chiarito che non era d'accordo con la decisione.",cat:"Work"},
+  {en:"Had I been there, I would have said something.",it:"Se fossi stato lì, avrei detto qualcosa.",cat:"Grammar"},
+  {en:"The phenomenon remains poorly understood.",it:"Il fenomeno rimane poco compreso.",cat:"Academic"},
+  {en:"He gets on well with everyone in the office.",it:"Va d'accordo con tutti in ufficio.",cat:"Work"},
+  {en:"It is essential that he be informed immediately.",it:"È essenziale che venga informato immediatamente.",cat:"Grammar"},
+  {en:"The proposal was put forward by the committee.",it:"La proposta è stata avanzata dal comitato.",cat:"Work"},
+  {en:"She tends to overthink things before making a decision.",it:"Tende a rimuginare troppo prima di prendere una decisione.",cat:"Descriptions"},
+  {en:"The findings suggest a link between diet and mental health.",it:"I risultati suggeriscono un legame tra dieta e salute mentale.",cat:"Academic"},
+  {en:"It goes without saying that honesty is important.",it:"Va da sé che l'onestà è importante.",cat:"Expressions"},
+  {en:"He was under the impression that the meeting had been cancelled.",it:"Era convinto che la riunione fosse stata annullata.",cat:"Work"},
+  {en:"The more she practised, the more confident she became.",it:"Più si esercitava, più diventava sicura di sé.",cat:"Grammar"},
+  {en:"She came across as very professional during the interview.",it:"Ha dato un'impressione molto professionale durante il colloquio.",cat:"Work"},
+  {en:"The data collected over the past decade is significant.",it:"I dati raccolti nell'ultimo decennio sono significativi.",cat:"Academic"},
+  {en:"He could not help feeling that something was wrong.",it:"Non riusciva a fare a meno di sentire che qualcosa non andava.",cat:"Expressions"},
+  {en:"The initiative was widely praised by experts.",it:"L'iniziativa è stata ampiamente apprezzata dagli esperti.",cat:"Society"},
+  {en:"Assuming she agrees, we can move forward.",it:"Presumendo che sia d'accordo, possiamo andare avanti.",cat:"Work"},
+  {en:"It is imperative that we reduce our carbon footprint.",it:"È imperativo che riduciamo la nostra impronta di carbonio.",cat:"Society"},
+  {en:"The report highlights several areas for improvement.",it:"Il rapporto evidenzia diverse aree di miglioramento.",cat:"Work"},
+  {en:"She is by no means the only one affected.",it:"Non è affatto l'unica colpita.",cat:"Expressions"},
+  {en:"The treaty was ratified by all member states.",it:"Il trattato è stato ratificato da tutti gli stati membri.",cat:"Society"},
+  {en:"He acted as though nothing had happened.",it:"Si è comportato come se non fosse successo niente.",cat:"Grammar"},
+  {en:"The situation is unlikely to improve in the short term.",it:"La situazione difficilmente migliorerà nel breve periodo.",cat:"Society"},
+  {en:"She is widely regarded as an authority in her field.",it:"È ampiamente considerata un'autorità nel suo campo.",cat:"Academic"},
+  {en:"The longer we wait, the harder it will be to resolve.",it:"Più aspettiamo, più sarà difficile risolvere.",cat:"Expressions"},
+  {en:"He had no choice but to accept the terms.",it:"Non aveva altra scelta che accettare le condizioni.",cat:"Work"},
+  {en:"The study was conducted over a period of five years.",it:"Lo studio è stato condotto nell'arco di cinque anni.",cat:"Academic"},
+  {en:"She managed to negotiate a better deal.",it:"È riuscita a negoziare un accordo migliore.",cat:"Work"},
+  {en:"The policy has had a profound impact on society.",it:"La politica ha avuto un impatto profondo sulla società.",cat:"Society"},
+  {en:"Not until she arrived did he realise the mistake.",it:"Solo quando lei arrivò si rese conto dell'errore.",cat:"Grammar"},
+  {en:"The argument put forward is not entirely convincing.",it:"L'argomento presentato non è del tutto convincente.",cat:"Academic"},
+  {en:"She is in the habit of reviewing her notes every evening.",it:"Ha l'abitudine di ripassare i suoi appunti ogni sera.",cat:"Daily life"},
+  {en:"It remains to be seen whether the plan will succeed.",it:"Resta da vedere se il piano avrà successo.",cat:"Expressions"},
+  {en:"He raised several objections during the meeting.",it:"Ha sollevato diverse obiezioni durante la riunione.",cat:"Work"},
+  {en:"The region is characterised by its mild climate.",it:"La regione è caratterizzata dal suo clima mite.",cat:"Academic"},
+  {en:"She could not have known what would happen next.",it:"Non avrebbe potuto sapere cosa sarebbe successo dopo.",cat:"Grammar"},
+  {en:"The measure was introduced to address growing inequality.",it:"La misura è stata introdotta per affrontare la crescente disuguaglianza.",cat:"Society"},
+  {en:"He is reluctant to delegate tasks to others.",it:"È restio a delegare compiti ad altri.",cat:"Work"},
+  {en:"The evidence overwhelmingly supports this conclusion.",it:"Le prove supportano in modo schiacciante questa conclusione.",cat:"Academic"},
+  {en:"It is worth noting that the results vary significantly.",it:"Vale la pena notare che i risultati variano significativamente.",cat:"Academic"},
+  {en:"She would rather have stayed at home.",it:"Avrebbe preferito restare a casa.",cat:"Grammar"},
+  {en:"The initiative was met with widespread resistance.",it:"L'iniziativa ha incontrato una resistenza diffusa.",cat:"Society"},
+  {en:"No sooner had he left than the argument started.",it:"Non era ancora uscito che è iniziata la discussione.",cat:"Grammar"},
+  {en:"She is not the type to give up easily.",it:"Non è il tipo che si arrende facilmente.",cat:"Descriptions"},
+  {en:"The committee is yet to reach a final decision.",it:"Il comitato non ha ancora raggiunto una decisione definitiva.",cat:"Work"},
+  {en:"The implications of this discovery are far-reaching.",it:"Le implicazioni di questa scoperta sono di vasta portata.",cat:"Academic"},
+];
+
+let level='B1', deck=[], idx=0, timerSecs=10, countdown=10, timerInt=null, soundOn=true;
+const CIRC=2*Math.PI*24;
+
+const ICON_ON=`<path d="M3 5.5H1a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 .5.5h2l3.5 3V2.5L3 5.5z" fill="currentColor"/><path d="M11.5 8a3.5 3.5 0 0 0-2-3.15v6.3A3.5 3.5 0 0 0 11.5 8z" fill="currentColor"/><path d="M13.5 8a5.5 5.5 0 0 0-3-4.9v1.1A4.5 4.5 0 0 1 13.5 8a4.5 4.5 0 0 1-3 4.2v1.1a5.5 5.5 0 0 0 3-5.3z" fill="currentColor"/>`;
+const ICON_OFF=`<path d="M3 5.5H1a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 .5.5h2l3.5 3V2.5L3 5.5z" fill="currentColor"/><line x1="14" y1="5" x2="9" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="5" x2="14" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function toggleSound(){
+  soundOn=!soundOn;
+  const btn=document.getElementById('sound-toggle');
+  document.getElementById('sound-label').textContent=soundOn?'Sound on':'Sound off';
+  btn.className='sound-toggle'+(soundOn?' on':'');
+  document.getElementById('sound-icon').innerHTML=soundOn?ICON_ON:ICON_OFF;
+  if(!soundOn&&window.speechSynthesis) speechSynthesis.cancel();
+}
+
+function setLevel(l){
+  if(level===l)return;
+  level=l;
+  clearInterval(timerInt);
+  document.getElementById('btn-b1').className='level-btn'+(l==='B1'?' active-b1':'');
+  document.getElementById('btn-b2').className='level-btn'+(l==='B2'?' active-b2':'');
+  document.getElementById('prog-fill').className='prog-fill '+l.toLowerCase();
+  document.getElementById('rev-btn').className='btn '+(l==='B1'?'btn-p1':'btn-p2');
+  document.getElementById('next-btn').className='btn '+(l==='B1'?'btn-p1':'btn-p2');
+  document.getElementById('restart-btn').className='btn '+(l==='B1'?'btn-p1':'btn-p2');
+  document.getElementById('done-big').className='done-big '+l.toLowerCase();
+  restart();
+}
+
+function updateTimerSetting(v){timerSecs=parseInt(v);document.getElementById('timer-label').textContent=v+'s';}
+
+function loadCard(){
+  if(idx>=deck.length){showDone();return;}
+  const q=deck[idx];
+  document.getElementById('en-text').textContent=q.en;
+  document.getElementById('it-text').textContent=q.it;
+  const pill=document.getElementById('cat-pill');
+  pill.textContent=q.cat;
+  pill.className='cat-pill '+level.toLowerCase();
+  document.getElementById('it-text').className='italian '+level.toLowerCase();
+  document.getElementById('prog-text').textContent=(idx+1)+' / '+deck.length;
+  document.getElementById('prog-fill').style.width=((idx+1)/deck.length*100)+'%';
+  document.getElementById('div1').classList.add('hidden');
+  document.getElementById('rev-block').classList.add('hidden');
+  document.getElementById('hint-text').classList.remove('hidden');
+  document.getElementById('btns-main').classList.remove('hidden');
+  document.getElementById('btns-next').classList.add('hidden');
+  document.getElementById('tsvg').style.opacity='1';
+  countdown=timerSecs;
+  updateArc(timerSecs,timerSecs);
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{countdown--;updateArc(countdown,timerSecs);if(countdown<=0){clearInterval(timerInt);revealAnswer();}},1000);
+}
+
+function updateArc(s,total){
+  const arc=document.getElementById('tarc'),txt=document.getElementById('ttext');
+  arc.setAttribute('stroke-dashoffset',CIRC*(1-Math.max(0,s)/total));
+  arc.setAttribute('stroke',s<=3?'#E24B4A':(level==='B1'?'#534AB7':'#1D9E75'));
+  txt.textContent=Math.max(0,s);
+}
+
+function revealAnswer(){
+  clearInterval(timerInt);
+  document.getElementById('div1').classList.remove('hidden');
+  const rb=document.getElementById('rev-block');
+  rb.classList.remove('hidden');rb.classList.add('fade');
+  document.getElementById('hint-text').classList.add('hidden');
+  document.getElementById('btns-main').classList.add('hidden');
+  document.getElementById('btns-next').classList.remove('hidden');
+  document.getElementById('tsvg').style.opacity='0.3';
+  if(soundOn) speakItalian();
+}
+
+function speakItalian(){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const utt=new SpeechSynthesisUtterance(deck[idx].it);
+  utt.lang='it-IT';utt.rate=0.9;
+  const itVoice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('it'));
+  if(itVoice)utt.voice=itVoice;
+  speechSynthesis.speak(utt);
+}
+
+function revealNow(){clearInterval(timerInt);revealAnswer();}
+function skipCard(){clearInterval(timerInt);window.speechSynthesis&&speechSynthesis.cancel();idx++;loadCard();}
+function nextCard(){window.speechSynthesis&&speechSynthesis.cancel();document.getElementById('tsvg').style.opacity='1';idx++;loadCard();}
+
+function showDone(){
+  document.getElementById('card').classList.add('hidden');
+  document.getElementById('btns-main').classList.add('hidden');
+  document.getElementById('btns-next').classList.add('hidden');
+  document.getElementById('done-screen').classList.remove('hidden');
+  document.getElementById('done-big').textContent=deck.length;
+}
+
+function restart(){
+  window.speechSynthesis&&speechSynthesis.cancel();
+  deck=shuffle([...(level==='B1'?B1:B2)]);
+  idx=0;
+  document.getElementById('card').classList.remove('hidden');
+  document.getElementById('done-screen').classList.add('hidden');
+  document.getElementById('tsvg').style.opacity='1';
+  loadCard();
+}
+
+if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>{};
+restart();
+</script>
+</body>
+</html>
